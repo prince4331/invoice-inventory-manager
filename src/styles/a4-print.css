@@ -1,0 +1,474 @@
+/* ============================================
+   Shared A4 Print Template Styles
+   Shared structural layout for invoice and challan documents
+   ============================================ */
+
+.page {
+  width: 210mm;
+  height: 297mm;
+  padding: 16mm;
+  margin: 0 auto;
+  background: #fff;
+  color: #222;
+  font-family: 'Segoe UI', 'Arial', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 10.5pt;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  flex-shrink: 0;
+  margin-bottom: 2mm;
+}
+
+.customer-info {
+  flex-shrink: 0;
+  margin-top: 2mm;
+  margin-bottom: 2.5mm;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.items-table-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 20px;
+  flex-shrink: 0;
+}
+
+.document-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3mm;
+  margin-bottom: 0.5mm;
+}
+
+.document-logo {
+  width: 16mm;
+  height: 16mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.document-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.document-company-block {
+  text-align: center;
+}
+
+.document-company-name {
+  font-family: 'Arial Black', 'Impact', 'Arial', sans-serif;
+  font-size: 22pt;
+  font-weight: 900;
+  color: #0b5394;
+  letter-spacing: 1px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.document-subtitle {
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.3;
+  margin-top: 0;
+}
+
+.document-address {
+  font-size: 8.5pt;
+  font-weight: 700;
+  color: #333;
+  line-height: 1.3;
+}
+
+.document-badge-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 4mm;
+  margin-bottom: 2.5mm;
+  padding: 0 2mm;
+  min-height: 9mm;
+}
+
+.document-number-left {
+  position: absolute;
+  left: 2mm;
+  font-size: 11pt;
+  color: #222;
+}
+
+.document-number-left span {
+  font-weight: 700;
+  font-size: 13pt;
+  margin-left: 3mm;
+}
+
+.document-badge {
+  background: #0b5394;
+  color: #fff;
+  padding: 1.5mm 10mm;
+  font-size: 14pt;
+  font-weight: 800;
+  border: 2.5px solid #0b5394;
+  letter-spacing: 0.5px;
+  font-family: 'Arial Black', 'Impact', 'Arial', sans-serif;
+}
+
+.document-date-right {
+  position: absolute;
+  right: 2mm;
+  font-size: 10.5pt;
+  color: #222;
+}
+
+.document-date-right span {
+  font-weight: 400;
+  border-bottom: 1px dotted #999;
+  padding-bottom: 0.5mm;
+}
+
+.customer-row {
+  display: grid;
+  grid-template-columns: 20mm 1fr;
+  column-gap: 1.5mm;
+  align-items: baseline;
+  margin-bottom: 1.5mm;
+  font-size: 10.5pt;
+}
+
+.customer-label {
+  font-weight: 400;
+  width: 20mm;
+  white-space: nowrap;
+}
+
+.customer-value {
+  width: 100%;
+  border-bottom: 1px dotted #999;
+  padding-bottom: 0.5mm;
+  min-height: 4.5mm;
+  font-weight: 500;
+}
+
+.customer-row--empty .customer-label {
+  visibility: hidden;
+}
+
+.customer-value--empty {
+  color: transparent;
+}
+
+.items-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid #333;
+  border-bottom: none;
+  table-layout: fixed;
+  font-size: 10pt;
+  z-index: 2;
+}
+
+.page--invoice .items-table,
+.page--challan .items-table {
+  flex: 1 1 auto;
+  height: 100%;
+}
+
+.items-table thead th {
+  background: #1f5b92;
+  color: #fff;
+  font-weight: 700;
+  padding: 2mm 2.5mm;
+  border-left: 1.5px solid #333;
+  border-right: 1.5px solid #333;
+  border-top: none;
+  border-bottom: none;
+  text-align: center;
+  font-size: 10pt;
+}
+
+.items-table thead th:first-child {
+  border-left: none;
+}
+
+.items-table thead th:last-child {
+  border-right: none;
+}
+
+.items-table tbody {
+  vertical-align: top;
+}
+
+/* prevent rows forcing large fixed heights; allow automatic height within constrained wrapper */
+.items-table tr {
+  height: auto;
+}
+
+.items-table td {
+  padding: 4px 8px;
+  border-left: 1.5px solid #333;
+  border-right: 1.5px solid #333;
+  border-bottom: none;
+  border-top: none;
+  vertical-align: top;
+  font-size: 10pt;
+  line-height: 1.3;
+}
+
+
+.items-table .filler-row td {
+  color: transparent;
+  height: 7mm;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.item-row td {
+  height: auto !important;
+}
+
+.page--invoice .items-table .filler-row,
+.page--invoice .items-table .filler-row td,
+.page--challan .items-table .filler-row,
+.page--challan .items-table .filler-row td {
+  height: 100% !important;
+}
+
+.page--invoice .footer {
+  padding-top: 0;
+}
+
+.page--invoice .items-table td:nth-child(1) {
+  text-align: center;
+}
+
+.page--invoice .items-table td:nth-child(3),
+.page--invoice .items-table td:nth-child(4),
+.page--invoice .items-table td:nth-child(5) {
+  text-align: center;
+  background: rgba(220, 230, 247, 0.78);
+}
+
+.page--invoice .items-table td:nth-child(4),
+.page--invoice .items-table td:nth-child(5) {
+  text-align: right;
+}
+
+.page--challan .items-table td:nth-child(1),
+.page--challan .items-table td:nth-child(3) {
+  text-align: center;
+  background: linear-gradient(90deg, #c9d8eb 0%, #e9f0f9 50%, #c9d8eb 100%);
+}
+
+.page--challan .items-table td:nth-child(3) {
+  font-weight: 600;
+}
+
+.summary-box,
+.total-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1.5px solid #333;
+  table-layout: fixed;
+  font-size: 10pt;
+}
+
+.summary-box td,
+.total-table td {
+  padding: 1.5mm 2.5mm !important;
+  vertical-align: middle;
+}
+
+.total-section {
+  margin-top: 0;
+}
+
+.amount-words-panel {
+  vertical-align: top !important;
+  border-right: 1.5px solid #333;
+}
+
+.aw-container {
+  display: flex;
+  margin-top: 1mm;
+}
+
+.aw-label {
+  font-weight: 400;
+  margin-right: 2mm;
+  white-space: nowrap;
+}
+
+.aw-values {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.aw-dots-1,
+.aw-dots-2 {
+  border-bottom: 1px dotted #777;
+  height: 5mm;
+  font-size: 9pt;
+  line-height: 5mm;
+}
+
+.tg-label {
+  font-weight: 700;
+  text-align: right;
+  border-right: 1.5px solid #333;
+  border-bottom: 1.5px solid #333;
+}
+
+.tg-value {
+  font-weight: 400;
+  text-align: right;
+  border-bottom: 1.5px solid #333;
+}
+
+.tg-bottom {
+  border-bottom: none !important;
+}
+
+.page--challan .total-table td:nth-child(1),
+.page--challan .total-table td:nth-child(3) {
+  background: linear-gradient(90deg, #c9d8eb 0%, #e9f0f9 50%, #c9d8eb 100%);
+}
+
+.page--challan .total-table {
+  border-top: none;
+}
+
+.challan-total-row td {
+  height: 10mm;
+  vertical-align: middle;
+  border: 1.5px solid #333;
+}
+
+.challan-total-row td:nth-child(2) {
+  text-align: right;
+  font-size: 14pt;
+  font-weight: 800;
+  padding-right: 4mm;
+  background: #fff;
+}
+
+.invoice-watermark-container,
+.challan-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.invoice-watermark-circle,
+.challan-watermark-orbit {
+  width: 45mm;
+  height: 45mm;
+  border: 3.5px solid rgba(11, 83, 148, 0.10);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.invoice-watermark-text,
+.challan-watermark-orbit span {
+  font-size: 48pt;
+  font-weight: 900;
+  color: rgba(11, 83, 148, 0.10);
+  font-family: 'Arial Black', 'Impact', 'Arial', sans-serif;
+  letter-spacing: 2px;
+}
+
+.signature-section {
+  min-height: 70px;
+  margin-top: 20px;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.sig-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 50mm;
+  flex: 1;
+}
+
+.sig-line {
+  width: 140px;
+  border-top: 1px solid #000;
+  padding-top: 6px;
+  text-align: center;
+}
+
+.sig-text {
+  font-size: 9pt;
+  color: #222;
+}
+
+.bottom-bar {
+  height: 12px;
+  background: #1f5b92;
+  margin-top: 18px;
+  margin-inline: -16mm;
+  margin-bottom: -16mm;
+  flex-shrink: 0;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 210mm !important;
+    height: 297mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print,
+  .preview-toolbar,
+  .challan-preview-toolbar {
+    display: none !important;
+  }
+}

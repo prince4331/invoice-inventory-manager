@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum InvoiceStatus {
+  DRAFT
+  FINALIZED
+  VOIDED
+}
+
+enum ChallanStatus {
+  DRAFT
+  FINALIZED
+}
+
+enum LedgerEntryType {
+  DEBIT
+  CREDIT
+}
+
+enum LedgerSourceType {
+  INVOICE
+  PAYMENT
+  MANUAL
+  ADJUSTMENT
+}
+
+enum StockMovementType {
+  RECEIVED
+  CONSUMED
+  RETURNED
+  ADJUSTMENT_IN
+  ADJUSTMENT_OUT
+  INVOICE_DEDUCTION
+  CHALLAN_DEDUCTION
+  RESTORE
+}
+
+enum StockMovementSource {
+  MANUAL
+  INVOICE
+  CHALLAN
+  IMPORT
+  SYSTEM
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String?
+}
+
+model CompanySettings {
+  id                     Int    @id @default(1)
+  companyName            String
+  companySubtitle        String
+  address                String
+  logoUrl                String?
+  invoiceNextNumber      Int    @default(1)
+  currency               String @default("BDT")
+  recipientSignature     String @default("signature of Recipient")
+  authorizedSignature    String @default("Authorized Signature")
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  phone     String?
+  invoices  Invoice[]
+  challans  Challan[]
+  ledger    Ledger?
+  createdAt DateTime @default(now())
+}
+
+model Ledger {
+  id             String        @id @default(uuid())
+  customerId     String        @unique
+  customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  currentBalance Decimal       @db.Decimal(12, 2) @default(0.00)
+  entries        LedgerEntry[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([currentBalance])
+  @@index([updatedAt])
+}
+
+model LedgerEntry {
+  id             String           @id @default(uuid())
+  ledgerId       String
+  ledger         Ledger           @relation(fields: [ledgerId], references: [id], onDelete: Cascade)
+  date           DateTime
+  type           LedgerEntryType
+  sourceType     LedgerSourceType
+  sourceId       String?
+  referenceNo    String?
+  description    String
+  debitAmount    Decimal          @db.Decimal(12, 2) @default(0.00)
+  creditAmount   Decimal          @db.Decimal(12, 2) @default(0.00)
+  runningBalance Decimal          @db.Decimal(12, 2) @default(0.00)
+  createdBy      String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([sourceType, sourceId])
+  @@index([ledgerId, date, createdAt])
+  @@index([ledgerId, type])
+  @@index([ledgerId, sourceType])
+  @@index([sourceType, sourceId])
+}
+
+model Invoice {
+  id              String        @id @default(uuid())
+  invoiceNumber   Int?          
+  status          InvoiceStatus @default(DRAFT)
+  date            DateTime      @default(now())
+  
+  customerId      String?
+  customer        Customer?     @relation(fields: [customerId], references: [id])
+  customerName    String        
+  customerAddress String?       
+  phone           String?
+
+  challanId       String?       @unique
+  challan         Challan?      @relation(fields: [challanId], references: [id], onDelete: SetNull)
+  
+  advanceAmount   Decimal       @db.Decimal(12, 2) @default(0.00)
+  totalAmount     Decimal       @db.Decimal(12, 2)
+  balanceAmount   Decimal       @db.Decimal(12, 2)
+  
+  notes           String?
+  
+  finalizedAt     DateTime?
+  voidedAt        DateTime?
+  voidReason      String?
+  finalSnapshot   Json?         
+  pdfPath         String?       
+  pdfHash         String?
+  pdfGeneratedAt  DateTime?
+
+  items           InvoiceItem[]
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([challanId])
+}
+
+model InvoiceItem {
+  id          String  @id @default(uuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  stockItemId String?
+  stockItem   StockItem? @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
+  description String
+  quantity    Decimal @db.Decimal(12, 2) @default(1.00)
+  unit        String  @default("pcs")
+  price       Decimal @db.Decimal(12, 2)
+  amount      Decimal @db.Decimal(12, 2)
+}
+
+model Challan {
+  id              String        @id @default(uuid())
+  challanNumber   Int?
+  status          ChallanStatus @default(DRAFT)
+  date            DateTime      @default(now())
+
+  customerId      String?
+  customer        Customer?     @relation(fields: [customerId], references: [id])
+  customerName    String
+  customerAddress String
+  phone           String?
+
+  finalizedAt     DateTime?
+  finalSnapshot   Json?
+  pdfPath         String?
+  pdfHash         String?
+  pdfGeneratedAt  DateTime?
+
+  items           ChallanItem[]
+  invoices        Invoice[]
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model ChallanItem {
+  id          String  @id @default(uuid())
+  challanId   String
+  challan     Challan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  stockItemId String?
+  stockItem   StockItem? @relation(fields: [stockItemId], references: [id], onDelete: SetNull)
+  description String
+  quantity    Decimal @db.Decimal(12, 2) @default(1.00)
+  unit        String  @default("pcs")
+}
+
+model StockSettings {
+  id                       Int      @id @default(1)
+  defaultLowStockThreshold Decimal  @db.Decimal(12, 2) @default(10.00)
+  autoDeductionEnabled     Boolean  @default(true)
+  decimalPrecision         Int      @default(2)
+  defaultUnit              String   @default("KG")
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+}
+
+model StockCategory {
+  id        String      @id @default(uuid())
+  name      String
+  slug      String      @unique
+  sortOrder Int         @default(0)
+  items     StockItem[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  @@index([sortOrder])
+}
+
+model StockItem {
+  id            String          @id @default(uuid())
+  itemCode       String?
+  origin        String?
+  materialName  String
+  openingStock  Decimal         @db.Decimal(14, 3) @default(0.000)
+  receivedStock Decimal         @db.Decimal(14, 3) @default(0.000)
+  consumption   Decimal         @db.Decimal(14, 3) @default(0.000)
+  balance       Decimal         @db.Decimal(14, 3) @default(0.000)
+  unit          String          @default("KG")
+  rate          Decimal         @db.Decimal(14, 2) @default(0.00)
+  minimumStock  Decimal         @db.Decimal(14, 3) @default(10.000)
+  supplier      String?
+  notes         String?
+  categoryId    String
+  category      StockCategory   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  movements     StockMovement[]
+  invoiceItems  InvoiceItem[]
+  challanItems  ChallanItem[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([categoryId, materialName])
+  @@index([itemCode])
+  @@index([balance])
+  @@index([updatedAt])
+}
+
+model StockMovement {
+  id              String              @id @default(uuid())
+  stockItemId     String
+  stockItem       StockItem           @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  type            StockMovementType
+  quantity        Decimal             @db.Decimal(14, 3)
+  source          StockMovementSource
+  referenceId     String?
+  referenceLineId String?
+  note            String?
+  balanceAfter    Decimal             @db.Decimal(14, 3)
+  createdBy       String?
+  createdAt       DateTime            @default(now())
+
+  @@unique([stockItemId, source, referenceId, referenceLineId, type])
+  @@index([stockItemId, createdAt])
+  @@index([source, referenceId])
+  @@index([type])
+}

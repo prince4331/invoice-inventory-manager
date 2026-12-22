@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "Invoice_number_finalized_key" ON "Invoice"("invoiceNumber") WHERE status = 'FINALIZED';

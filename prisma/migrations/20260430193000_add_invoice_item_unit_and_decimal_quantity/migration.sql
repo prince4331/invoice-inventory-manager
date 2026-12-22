@@ -1,0 +1,9 @@
+ALTER TABLE "InvoiceItem"
+ADD COLUMN "unit" TEXT NOT NULL DEFAULT 'pcs';
+
+ALTER TABLE "InvoiceItem"
+ALTER COLUMN "quantity" TYPE DECIMAL(12,2)
+USING "quantity"::DECIMAL(12,2);
+
+ALTER TABLE "InvoiceItem"
+ALTER COLUMN "quantity" SET DEFAULT 1.00;
